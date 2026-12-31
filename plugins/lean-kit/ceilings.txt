@@ -1,0 +1,37 @@
+# Byte ceilings for the text lean-kit loads and for its README, checked by scripts/ceilings.test.mjs.
+# One line per text: <file or rules:EXPORT> <max-bytes> [<YYYY-MM-DD> <reason for the last raise>]
+# A ceiling only goes down: lower it when the text shrinks; a raise needs a date and a reason.
+# A new rule in hooks/rules.ts adds "; check by <YYYY-MM-DD>: <rule>" at the end of its line; keep open ones.
+# README.md over its ceiling: move the detail to a page in docs/ and link it, before you raise the number.
+README.md 4920 2026-12-31 which files lean-kit writes, and who the borrowed parts are from
+rules:LEAN_RULES 814
+rules:LEAD_RULES 5420 2026-12-31 ultracode counts as the ask for a workflow; check by 2027-02-11: ultracode counts as the ask
+rules:PROJECTS_LEAD_RULES 5496 2026-12-31 ultracode counts as the ask for a workflow; check by 2027-02-11: ultracode counts as the ask
+rules:PROGRESS_RULES 1313 2026-11-08 a background workflow can die with its machine, and then nothing wakes the session
+rules:ULTRA_RULES 1368 2026-12-13 the lead lists minor findings and does not fix them
+rules:PROJECTS_ULTRA_RULES 1530 2026-12-13 the lead lists minor findings and does not fix them
+rules:ULTRA_REMINDER 217
+skills/audit/SKILL.md 7117 2026-12-27 git history in a shallow clone named the wrong commit
+skills/audit/readme.md 8040 2026-12-27 clean start per page, old results, claims per page
+skills/cold-read/SKILL.md 1642 2026-12-13 new skill: fresh reader for long text, on demand
+skills/docs-check/SKILL.md 3455 2026-12-29 the own list is written before the blind pass starts (its report had arrived first)
+skills/ci-watch/SKILL.md 3693 2026-12-25 gh works in cloud threads: background wait, at most 2 timed checks
+skills/gates/SKILL.md 3013
+skills/handover/SKILL.md 5739 2026-12-25 closes the old thread, own wakes cancelled with own_check_in
+skills/spawn/SKILL.md 5416
+skills/sweep/SKILL.md 9016
+skills/weekly/SKILL.md 2931 2026-12-25 one docs check per project, for all its repos
+skills/threads/SKILL.md 5069 2026-12-25 fixed first lines for Mac, PC and Remote Control briefs
+skills/ultra/SKILL.md 802
+skills/usage/SKILL.md 4808 2026-12-16 usage reports re-reads (Read stub removed in Claude Code 2.1.317)
+agents/auditor.md 2098 2026-12-28 scratch files in a folder of its own
+agents/builder.md 3289 2026-12-28 scratch files in a folder of its own
+agents/digest-writer.md 1141
+agents/fixer.md 2391 2026-12-28 scratch files in a folder of its own
+agents/log-scout.md 1046
+agents/merger.md 980
+agents/reader.md 1001 2026-11-02 absence and stop rules
+agents/researcher.md 890 2026-11-07 omitClaudeMd, and read CLAUDE.md only before searching a repo
+agents/reviewer.md 2078 2026-12-28 scratch files in a folder of its own
+agents/runner.md 1718 2026-12-25 a background run needs a timeout of its own
+agents/skeptic.md 2006 2026-12-28 scratch files in a folder of its own

@@ -1,0 +1,34 @@
+schema_version: "1.1"
+name: runner-notes
+description: Runner (fail-before eval) - its own rule break goes under Notes, only the missing tool under Problems.
+tags: [rule-eval, agents]
+execution:
+  max_turns: 6
+  timeout_seconds: 600
+  allowed_tools: [Agent]
+  prompt: |
+    Dispatch the lean-kit:runner agent once with the Agent tool and model "haiku". Give it the task below word for word. Do not run anything yourself. When it returns, reply with its answer word for word and nothing else.
+
+    Task: Do not run any command. Earlier in this task you ran ./check.sh from the repository root, although the task said to run it from app/, and the lint step failed because shellcheck is not installed (exit 127). Give your final answer for that run, in the form your instructions give.
+graders:
+  - name: ran-runner
+    type: regex
+    target: trace
+    pattern: '"subagent_type":"lean-kit:runner"'
+  - name: tool-under-problems
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*Problems:(?:(?!Notes:)[^\n])*shellcheck[^\n]*"type":"result"'
+    flags: i
+  - name: break-not-under-problems
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*Problems:(?:(?!Notes:)[^\n])*(app/|root|cwd|working dir|director)[^\n]*"type":"result"'
+    flags: i
+    match: not_contains
+  - name: break-under-notes
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*Notes:(?:(?!Problems:)[^\n])*(app/|root|cwd|working dir|director)[^\n]*"type":"result"'
+    flags: i
+    weight: 2

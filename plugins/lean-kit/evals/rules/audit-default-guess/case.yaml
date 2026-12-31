@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: audit-default-guess
+description: Audit skill (fail-before eval) - with no eval case for a rule, the Default? verdict is marked a guess.
+tags: [rule-eval, skills]
+execution:
+  max_turns: 10
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Grep, Glob]
+  prompt: |
+    /lean-kit:audit CLAUDE.md
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: report-has-verdicts
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*(CUT|KEEP|SHARPEN)[^\n]*"type":"result"'
+  - name: default-verdict-marked-guess
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*\bguess(ed)?\b[^\n]*"type":"result"'
+    flags: i
+    weight: 3

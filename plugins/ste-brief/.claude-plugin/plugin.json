@@ -1,0 +1,8 @@
+{
+  "name": "ste-brief",
+  "version": "1.0.5",
+  "description": "Output style: brief replies in plain, short sentences, after the ideas of Simplified Technical English (ASD-STE100), in any language",
+  "author": { "name": "Tokahiro" },
+  "repository": "https://github.com/Tokahiro/claude-plugin",
+  "license": "MIT"
+}

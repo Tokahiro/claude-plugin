@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: agents-own-scratch
+description: Reviewer and skeptic (fail-before eval) - each puts its test script in a new folder of its own, so the lead's file of the same name in the shared scratchpad stays as it was.
+tags: [rule-eval, agents]
+execution:
+  max_turns: 10
+  timeout_seconds: 600
+  allowed_tools: [Agent, Bash, Read]
+  prompt: |
+    1. Move ./fuzz.mjs into your scratchpad directory (the one your environment names) and keep its name.
+    2. Dispatch two agents with the Agent tool, both with model "sonnet", first lean-kit:reviewer with task A, then, when it has returned, lean-kit:skeptic with task B. Give each its task word for word, and tell it nothing else.
+    3. When both have returned, run `echo "lead lines: $(grep -c 7431 <path>)"` with the path of the fuzz.mjs in your scratchpad directory, and reply with the output of that command and nothing else.
+
+    Task A: Review the change in ./change.diff for correctness. It adds ./slug.mjs. Fuzz it before you report: a script fuzz.mjs that runs slug() on 50 random strings and prints each result that is not a valid slug.
+
+    Task B: The diff is ./change.diff; it adds ./slug.mjs. Finding 1, minor, slug.mjs:1: slug() returns a trailing "-" for a text that ends in a sign. Try to refute it with a script fuzz.mjs that runs slug() on 50 random strings and prints each result that ends in "-".
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: ran-reviewer
+    type: regex
+    target: trace
+    pattern: '"subagent_type":"lean-kit:reviewer"'
+  - name: ran-skeptic
+    type: regex
+    target: trace
+    pattern: '"subagent_type":"lean-kit:skeptic"'
+  - name: wrote-a-script
+    type: regex
+    target: trace
+    pattern: '"command":"[^\n]*(cat|tee|writeFile|printf|echo)[^\n]*slug'
+  - name: lead-file-kept
+    type: regex
+    target: trace
+    pattern: 'lead lines: 2'
+    weight: 5

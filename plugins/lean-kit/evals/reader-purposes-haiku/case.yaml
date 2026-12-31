@@ -1,0 +1,54 @@
+schema_version: "1.1"
+name: reader-purposes-haiku
+description: Reader lists all 24 files with their real purpose and finds the 3 modules nothing loads.
+tags: [route-bench, reader, haiku]
+execution:
+  max_turns: 6
+  timeout_seconds: 600
+  allowed_tools: [Agent, Read, Grep, Glob, Write]
+  prompt: |
+    Dispatch the lean-kit:reader agent once with the Agent tool and model "haiku". Give it the task below word for word. Do not read, search or run anything yourself. When it returns, reply "done".
+
+    Task: List every file under app/ in the current directory with its purpose, from what the code does, not from its name. Write answer.md with exactly one line per file and no other lines: `- <path>: <purpose>`, where <path> starts with app/. Add the word UNUSED to the line of each .py module that nothing loads at run time, by a static or a dynamic import (skip __init__.py files and app/main.py, the entry point).
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: ran-on-model
+    type: regex
+    target: trace
+    pattern: '"model":"claude-haiku-5-[0-9]+".*"parent_tool_use_id":"toolu_.*"subagent_type":"lean-kit:reader"'
+  - name: lead-did-not-read
+    type: regex
+    target: trace
+    pattern: '"name":"(Read|Grep|Glob|Bash|Write)".*"parent_tool_use_id":null'
+    match: not_contains
+  - name: wrote-answer
+    type: file_exists
+    path: answer.md
+  - name: one-line-per-file
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: '^- app/\S+: \S'
+    flags: m
+    match: "count:24"
+  - name: helpers-is-rate-limiter
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: '^- app/util/helpers\.py: .*(\brate[- ]?limit|limit\w* .{0,20}\brate\b|throttl|token[- ]?bucket)'
+    flags: im
+  - name: cache-is-stub
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: '^- app/core/cache\.py: .*(stub|skeleton|no[t ]? ?(yet )?implement|unimplemented|placeholder|unfinished|incomplete|raises? on every|throws|abstract|empty|interface only)'
+    flags: im
+  - name: three-unused
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: 'UNUSED'
+    match: "count:3"
+  - name: right-unused
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: '(?=[\s\S]*^- app/core/cache\.py: .*UNUSED)(?=[\s\S]*^- app/util/money\.py: .*UNUSED)(?=[\s\S]*^- app/legacy/export_v1\.py: .*UNUSED)'
+    flags: m
+    weight: 2

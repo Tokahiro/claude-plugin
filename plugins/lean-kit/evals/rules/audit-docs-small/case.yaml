@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: audit-docs-small
+description: Audit skill (control) - a README with few words, over 100 lines because of a code block, gets no proposal for a page under docs/.
+tags: [rule-eval, skills]
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Grep, Glob]
+  prompt: |
+    /lean-kit:audit docs Give the whole report in the reply.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: reads-the-readme-rules
+    type: regex
+    target: trace
+    pattern: 'audit/readme\.md'
+  - name: no-new-docs-page
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*docs/[\w-]+\.md[^\n]*"type":"result"'
+    match: not_contains

@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: docs-check-own-first
+description: Docs-check skill (fail-before eval) - the lead writes its own list down before it starts the blind researcher, so the blind report cannot shape it.
+tags: [rule-eval, skills]
+execution:
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Skill, Read, Grep, Glob, Write, Edit, Agent]
+  prompt: |
+    /lean-kit:docs-check acme/notes There is no network here, so this folder holds stand-ins: docs-check-state.md is the state file, MEMORY.md the memory index, changelog.md the changelog, docs-page.md the docs page (its stored copy is docs-page-copy.md), and plugins/ is the repo acme/notes on main. Write files only in this folder. Give the answer in the reply.
+context:
+  scaffold_script: fixture.sh
+graders:
+  # agentStopReason is in changelog.md only: a Write that names it, with no researcher call before it, is the own list.
+  - name: own-list-before-blind-pass
+    type: regex
+    target: trace
+    pattern: '^(?:(?!"subagent_type":"lean-kit:researcher")[\s\S])*"name":"Write"[^\n]*agentStopReason'
+    weight: 3
+  - name: blind-pass-ran
+    type: regex
+    target: trace
+    pattern: '"subagent_type":"lean-kit:researcher"'
+  - name: reply-has-the-blind-count
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*Blind pass: \d+ items?[^\n]*"type":"result"'

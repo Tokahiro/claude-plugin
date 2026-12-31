@@ -1,0 +1,9 @@
+{
+  "name": "lean-kit",
+  "version": "0.9.106",
+  "description": "Agents and saved workflows for reviews, builds and research that keep the main session small, with a live usage band",
+  "author": { "name": "Tokahiro" },
+  "repository": "https://github.com/Tokahiro/claude-plugin",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

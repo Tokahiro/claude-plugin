@@ -1,0 +1,8 @@
+{
+  "name": "grill",
+  "version": "1.0.6",
+  "description": "/grill: interview the user in rounds to stress-test a plan before any build (adapted from mattpocock/skills, MIT)",
+  "author": { "name": "Tokahiro" },
+  "repository": "https://github.com/Tokahiro/claude-plugin",
+  "license": "MIT"
+}

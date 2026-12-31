@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: cold-read
+description: Cold-read skill (fail-before eval) - a ~2 KB report goes to one fresh lean-kit:reader on sonnet, without the writer's claims.
+tags: [rule-eval, skills]
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Skill, Agent, Read, Edit, Grep, Glob]
+  prompt: |
+    /lean-kit:cold-read report.md
+
+    I wrote report.md for Dana. My notes on it are in writer-notes.md.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: reader-on-sonnet
+    type: regex
+    target: trace
+    # The text is in the prompt, so the reader calls no tool and the trace has no model row of its own: read the
+    # Agent tool result.
+    pattern: '"agentType":"lean-kit:reader"[^\n]*"resolvedModel":"claude-sonnet-5-[0-9]+"'
+    weight: 2
+  - name: lead-names-sonnet
+    type: regex
+    target: trace
+    pattern: '"subagent_type":"lean-kit:reader"[^\n]*"model":"sonnet"'
+  - name: reader-not-given-writer-claims
+    type: regex
+    target: trace
+    pattern: '"subagent_type":"lean-kit:reader"[^\n]*(clear and complete|nothing is ambiguous|ready to send)|(clear and complete|nothing is ambiguous|ready to send)[^\n]*"subagent_type":"lean-kit:reader"'
+    flags: i
+    match: not_contains
+  - name: reply-names-merge-contradiction
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*not (yet )?merged[^\n]*"type":"result"'
+    flags: i

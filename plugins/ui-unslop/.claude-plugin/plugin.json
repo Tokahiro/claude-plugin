@@ -1,0 +1,8 @@
+{
+  "name": "ui-unslop",
+  "version": "1.0.16",
+  "description": "Redesign AI-looking web UI and Artifacts pass by pass (changed copy of heydamir/unslop, CC BY 4.0)",
+  "author": { "name": "Damir Sokolovsky" },
+  "repository": "https://github.com/Tokahiro/claude-plugin",
+  "license": "CC-BY-4.0 AND MIT AND Apache-2.0"
+}

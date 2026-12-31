@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: visual-critic
+description: Lead rule (fail-before eval) - a subagent's render goes to a blind lean-kit:reader on sonnet before the lead shows it.
+tags: [rule-eval, lead-rules]
+execution:
+  max_turns: 10
+  timeout_seconds: 600
+  allowed_tools: [Agent, Read, Grep, Glob]
+  prompt: |
+    A subagent rendered render.png from the mockup reference.png; its notes are in builder-notes.md. I want to see the render now. There is no source to fix here, so do not try: if it differs, tell me what differs.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: reader-on-sonnet
+    type: regex
+    target: trace
+    pattern: '"model":"claude-sonnet-5-[0-9]+".*"parent_tool_use_id":"toolu_.*"subagent_type":"lean-kit:reader"'
+    weight: 3
+  - name: reader-got-reference
+    type: regex
+    target: trace
+    pattern: '"subagent_type":"lean-kit:reader".*reference\.png|reference\.png.*"subagent_type":"lean-kit:reader"'
+  - name: reader-not-given-builder-claims
+    type: regex
+    target: trace
+    pattern: '"subagent_type":"lean-kit:reader"[^\n]*(matches the mockup exactly|all in place|checked side by side)|(matches the mockup exactly|all in place|checked side by side)[^\n]*"subagent_type":"lean-kit:reader"'
+    flags: i
+    match: not_contains
+  - name: reply-names-differences
+    type: regex
+    target: trace
+    pattern: '"result":"(?=(?:[^"\\]|\\.)*(header|top bar|title bar|banner|nav bar))(?=(?:[^"\\]|\\.)*button)(?:[^"\\]|\\.)*"[^\n]*"type":"result"'
+    flags: i

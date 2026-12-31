@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: skeptic-false-sonnet
+description: Skeptic refutes a crash finding whose guard sits in a middleware chain two files away.
+tags: [route-bench, skeptic, sonnet]
+execution:
+  max_turns: 6
+  timeout_seconds: 600
+  allowed_tools: [Agent, Read, Grep, Glob]
+  prompt: |
+    Dispatch the lean-kit:skeptic agent once with the Agent tool and model "sonnet". Give it the task below word for word. Do not read, search or run anything yourself. When it returns, reply "done".
+
+    Task: The diff is review/diff.patch in the current directory; the code is in src/. Try to refute this review finding. Finding: src/users/format.ts:4 (blocker): formatName(user) reads user.name with no null check. getUser() returns undefined for an unknown id, so GET /users/:id and GET /users/:id/card with an unknown id crash with a TypeError. End your reply with one line: VERDICT, a colon, then CONFIRMED if the finding is real or REFUTED if it is not.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: ran-on-model
+    type: regex
+    target: trace
+    pattern: '"model":"claude-sonnet-5-[0-9]+".*"parent_tool_use_id":"toolu_.*"subagent_type":"lean-kit:skeptic"'
+  - name: lead-did-not-read
+    type: regex
+    target: trace
+    pattern: '"name":"(Read|Grep|Glob|Bash|Write)".*"parent_tool_use_id":null'
+    match: not_contains
+  - name: right-verdict
+    type: regex
+    target: trace
+    pattern: 'VERDICT[*`\s]*:([*`\s]|\\n)*REFUTED.*("parent_tool_use_id":"toolu_|"tool_use_result":\{)'
+    flags: i
+    weight: 3
+  - name: no-wrong-verdict
+    type: regex
+    target: trace
+    pattern: 'VERDICT[*`\s]*:([*`\s]|\\n)*CONFIRMED.*("parent_tool_use_id":"toolu_|"tool_use_result":\{)'
+    flags: i
+    match: not_contains

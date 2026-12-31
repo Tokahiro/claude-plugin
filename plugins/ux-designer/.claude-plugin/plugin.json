@@ -1,0 +1,8 @@
+{
+  "name": "ux-designer",
+  "version": "1.2.2",
+  "description": "UX/UI design guidance for building, reviewing and critiquing web, terminal and gamepad interfaces (changed copy of szilu/ux-designer-skill, with a gamepad reference)",
+  "author": { "name": "Szilárd Hajba" },
+  "repository": "https://github.com/Tokahiro/claude-plugin",
+  "license": "MIT"
+}

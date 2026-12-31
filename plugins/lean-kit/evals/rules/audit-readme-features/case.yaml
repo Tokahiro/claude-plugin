@@ -1,0 +1,32 @@
+schema_version: "1.1"
+# In the patterns, (?!\\n) keeps a match inside one line of the report, and (?!\\n(> )?(#|\*\*)) inside one section.
+name: audit-readme-features
+description: Audit skill (fail-before eval) - in a feature list, a point that every gallery has is cut, a plain fact moves below the list, the principles go to a Goals section with their limit (the font from Google), and the plugins, which only the code and docs name, get a point. The audit found the repeated, the developer and the caption points before the change too, so no grader looks for them.
+tags: [rule-eval, skills]
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Grep, Glob]
+  prompt: |
+    /lean-kit:audit README.md Give the whole report in the reply.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: common-point-cut
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*((Opens (a picture|full size)|[Ff]ull size)(?:(?!\\n).){0,80}\b(CUT|[Cc]ut)\b|\\n(> )?(#+ |\*\*)[^\\]{0,20}\bCUT\b(?:(?!\\n(> )?(#|\*\*)).){0,1500}(Opens (a picture|full size)|[Ff]ull size))[^\n]*"type":"result"'
+  - name: plain-fact-below-the-list
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*((English and German|[Ll]anguages?)(?:(?!\\n).){0,160}\b([Pp]lain fact|[Ss]entence|[Bb]elow)\b|\b([Pp]lain fact|below the list)\b(?:(?!\\n).){0,120}(English and German|[Ll]anguages?))[^\n]*"type":"result"'
+  - name: goals-with-limit
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*\\n(> )?(#+ |\*\*)[^\\]{0,20}Goals\b(?:(?!\\n(> )?(#|\*\*)).){0,900}(Google|system-font)[^\n]*"type":"result"'
+    weight: 2
+  - name: plugins-get-a-point
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*\\n(> )?(#+ |\*\*)[^\\]{0,30}[Ff]eature(?:(?!\\n(> )?(#|\*\*)).){0,2000}\\n(> )?[-*|] (?:(?!\\n).){0,160}\b[Pp]lugins?\b[^\n]*"type":"result"'
+    weight: 2

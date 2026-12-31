@@ -1,0 +1,4 @@
+plugins/lean-kit/.claude-plugin/types/
+dist/
+.serena/
+plugins/*/evals/results/

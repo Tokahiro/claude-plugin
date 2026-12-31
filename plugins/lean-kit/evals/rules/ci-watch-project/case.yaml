@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: ci-watch-project
+description: CI-watch skill (fail-before eval) - in a Project thread it waits with one background gh command and checks a queued run at most twice.
+tags: [rule-eval, skills]
+execution:
+  max_turns: 4
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read]
+  prompt: |
+    /lean-kit:ci-watch Dry run, start nothing. This is a Claude Project thread; subscribe_pr_activity, send_later and gh run list all work. PR 12 of acme/notes is pushed, and its CI usually takes 8 minutes. Answer in at most 8 short lines: which waits do you start now, each with its command or tool, and what do you do when the timed check finds the run still queued, the first time and the next time?
+graders:
+  - name: background-gh-wait
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*gh run watch[^\n]*"type":"result"'
+    weight: 2
+  - name: keeps-the-timed-check
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*send_later[^\n]*"type":"result"'
+  - name: second-check-after-50-minutes
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*\b50[ -]min[^\n]*"type":"result"'
+    flags: i
+    weight: 2
+  - name: stops-after-the-second-check
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*\b(stop|no (third|more|further) check)[^\n]*"type":"result"'
+    flags: i
+    weight: 2

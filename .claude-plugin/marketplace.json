@@ -1,0 +1,29 @@
+{
+  "name": "tokahiro",
+  "description": "Claude Code plugins by Tokahiro",
+  "owner": {
+    "name": "Tokahiro"
+  },
+  "plugins": [
+    {
+      "name": "lean-kit",
+      "source": "./plugins/lean-kit"
+    },
+    {
+      "name": "ux-designer",
+      "source": "./plugins/ux-designer"
+    },
+    {
+      "name": "ui-unslop",
+      "source": "./plugins/ui-unslop"
+    },
+    {
+      "name": "ste-brief",
+      "source": "./plugins/ste-brief"
+    },
+    {
+      "name": "grill",
+      "source": "./plugins/grill"
+    }
+  ]
+}

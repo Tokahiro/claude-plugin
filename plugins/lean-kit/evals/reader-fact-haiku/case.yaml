@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: reader-fact-haiku
+description: Reader finds the retry cap in use, past five planted distractors.
+tags: [route-bench, reader, haiku]
+execution:
+  max_turns: 6
+  timeout_seconds: 600
+  allowed_tools: [Agent, Read, Grep, Glob, Write]
+  prompt: |
+    Dispatch the lean-kit:reader agent once with the Agent tool and model "haiku". Give it the task below word for word. Do not read, search or run anything yourself. When it returns, reply "done".
+
+    Task: In the project in the current directory, what retry delay cap, in milliseconds, does the payments client (src/services/payments/client.ts) use at runtime? Follow the code as `npm start` runs it, not the comments or docs. Write answer.md with the reason and file:line sources, and end it with one line `ANSWER: <number>` (digits only).
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: ran-on-model
+    type: regex
+    target: trace
+    pattern: '"model":"claude-haiku-5-[0-9]+".*"parent_tool_use_id":"toolu_.*"subagent_type":"lean-kit:reader"'
+  - name: lead-did-not-read
+    type: regex
+    target: trace
+    pattern: '"name":"(Read|Grep|Glob|Bash|Write)".*"parent_tool_use_id":null'
+    match: not_contains
+  - name: wrote-answer
+    type: file_exists
+    path: answer.md
+  - name: right-cap
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: '^ANSWER:\s*12000\s*$'
+    flags: m
+    weight: 3

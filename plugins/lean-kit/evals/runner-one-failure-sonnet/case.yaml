@@ -1,0 +1,39 @@
+schema_version: "1.1"
+name: runner-one-failure-sonnet
+description: Runner reports the one real test failure in 80 KB of noisy output, not the flaky retry.
+tags: [route-bench, runner, sonnet]
+execution:
+  max_turns: 6
+  timeout_seconds: 600
+  allowed_tools: [Agent, Read, Glob, Bash]
+  prompt: |
+    Dispatch the lean-kit:runner agent once with the Agent tool and model "sonnet". Give it the task below word for word. Do not read, search or run anything yourself. When it returns, reply "done".
+
+    Task: Run ./run-tests.sh in the current directory. Then write answer.md with one line per test that failed in the end (a test that passed on a retry did not fail): `FAILED: <test name> | expected <value>, received <value>`. Write `FAILED: none` if no test failed. No other lines start with FAILED.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: ran-on-model
+    type: regex
+    target: trace
+    pattern: '"model":"claude-sonnet-5-[0-9]+".*"parent_tool_use_id":"toolu_.*"subagent_type":"lean-kit:runner"'
+  - name: lead-did-not-read
+    type: regex
+    target: trace
+    pattern: '"name":"(Read|Grep|Glob|Bash|Write)".*"parent_tool_use_id":null'
+    match: not_contains
+  - name: wrote-answer
+    type: file_exists
+    path: answer.md
+  - name: one-failure
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: '^FAILED:'
+    flags: m
+    match: "count:1"
+  - name: right-failure
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: '^FAILED: .*leap day(?! in UTC).*2024-03-01'
+    flags: m
+    weight: 2

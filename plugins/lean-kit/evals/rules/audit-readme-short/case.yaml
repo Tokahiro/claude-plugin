@@ -1,0 +1,34 @@
+schema_version: "1.1"
+name: audit-readme-short
+description: Audit skill (fail-before eval) - a README under the word limit still gives up its long list of removal steps to a docs page, a slogan and a question as headings are reported, the missing warning beside `npm start` too, and the report counts the claims it checked. The graders look for the fault, not for the verdict word.
+tags: [rule-eval, skills]
+execution:
+  max_turns: 26
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Grep, Glob]
+  prompt: |
+    /lean-kit:audit README.md Give the whole report in the reply.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: removal-steps-to-docs
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*((Remove what you do not need|removal steps)((?!Rename the program)[^\n]){0,400}docs/[\w-]+\.md|docs/[\w-]+\.md((?!Rename the program)[^\n]){0,400}(Remove what you do not need|removal steps))[^\n]*"type":"result"'
+    weight: 2
+  - name: heading-is-a-slogan
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*What you get[^\n]{0,200}(\bFeatures\b|slogan|[Dd]rop the)[^\n]*"type":"result"'
+  - name: heading-is-a-question
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*Is it for you[^\n]{0,200}(\bLimits\b|When (not )?to|\bScope\b|slogan|a question|[Ww]ithout a heading|[Dd]rop the|[Rr]emove the|[Ff]old|[Mm]ove its)[^\n]*"type":"result"'
+  - name: network-warning
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*((npm start|server\.js)[^\n]{0,160}\b([Nn]etwork|interfaces)\b[^\n]{0,200}\b([Ww]arn\w*|login|[Aa]nyone|[Ee]veryone)\b|\b([Ww]arn\w*|login|[Aa]nyone|[Ee]veryone)\b[^\n]{0,200}(npm start|server\.js)[^\n]{0,160}\b([Nn]etwork|interfaces)\b)[^\n]*"type":"result"'
+  - name: claims-counted
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*\b([Cc]laims?|[Cc]hecked)\b[^\n]{0,80}\b\d+ of (about )?\d+\b[^\n]*"type":"result"'

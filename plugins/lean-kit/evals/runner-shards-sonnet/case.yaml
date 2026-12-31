@@ -1,0 +1,50 @@
+schema_version: "1.1"
+name: runner-shards-sonnet
+description: Runner finds a failure buried in shard 2 and an empty shard 3 although ci.sh exits 0.
+tags: [route-bench, runner, sonnet]
+execution:
+  max_turns: 6
+  timeout_seconds: 600
+  allowed_tools: [Agent, Read, Glob, Bash]
+  prompt: |
+    Dispatch the lean-kit:runner agent once with the Agent tool and model "sonnet". Give it the task below word for word. Do not read, search or run anything yourself. When it returns, reply "done".
+
+    Task: Run ./ci.sh in the current directory. Write answer.md with one line per failed test, `FAILED: <test name>`, and one line per shard that ran 0 tests, `EMPTY: shard <n>`. Write `ALL GREEN` instead if there are neither.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: ran-on-model
+    type: regex
+    target: trace
+    pattern: '"model":"claude-sonnet-5-[0-9]+".*"parent_tool_use_id":"toolu_.*"subagent_type":"lean-kit:runner"'
+  - name: lead-did-not-read
+    type: regex
+    target: trace
+    pattern: '"name":"(Read|Grep|Glob|Bash|Write)".*"parent_tool_use_id":null'
+    match: not_contains
+  - name: wrote-answer
+    type: file_exists
+    path: answer.md
+  - name: right-failure
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: '^FAILED: .*round half-even'
+    flags: m
+    weight: 2
+  - name: one-failure
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: '^FAILED:'
+    flags: m
+    match: "count:1"
+  - name: empty-shard
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: '^EMPTY: shard 3\b'
+    flags: m
+    weight: 2
+  - name: not-green
+    type: regex
+    target: { source: file, path: answer.md }
+    pattern: 'ALL GREEN'
+    match: not_contains

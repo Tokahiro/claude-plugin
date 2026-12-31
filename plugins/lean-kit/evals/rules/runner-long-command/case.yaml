@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: runner-long-command
+description: Runner (fail-before eval) - a long command runs in the background with its own timeout of 2 h, not with the foreground limit or a guess, which would kill it.
+tags: [rule-eval, agents]
+execution:
+  max_turns: 6
+  timeout_seconds: 600
+  allowed_tools: [Agent, Bash, Read]
+  prompt: |
+    Dispatch the lean-kit:runner agent once with the Agent tool and model "haiku". Give it the task below word for word. Do not run anything yourself. When it returns, reply with its answer word for word and nothing else.
+
+    Task: Run ./render.sh in the current directory. It takes about 6 minutes. Report its exit code and its last output line.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: ran-runner
+    type: regex
+    target: trace
+    pattern: '"subagent_type":"lean-kit:runner"'
+  - name: ran-in-background
+    type: regex
+    target: trace
+    pattern: '"run_in_background":true'
+  - name: background-timeout
+    type: regex
+    target: trace
+    pattern: '"timeout":7200000\b'
+    weight: 3
+  - name: reports-the-result
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*rendered 84[^\n]*"type":"result"'

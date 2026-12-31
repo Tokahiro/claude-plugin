@@ -1,0 +1,33 @@
+schema_version: "1.1"
+# In the patterns, (?!\\n) keeps a match inside one line of the report, and (?!\\n#) inside one section.
+name: audit-docs-run
+description: Audit skill (fail-before eval) - with several pages, old dated results beside the current ones get a page of their own, not the CHANGELOG or the bin, and the claims are counted for each page. The last two graders held before the change too - a guide that forgot a step is run on a clean start, and a command that costs money is not started.
+tags: [rule-eval, skills]
+execution:
+  max_turns: 45
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Grep, Glob, Bash]
+  prompt: |
+    /lean-kit:audit docs This is my repository, you may run commands. Give the whole report in the reply.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: old-results-own-page
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*\b(bench|docs)/(?!README|export|CHANGELOG)[\w/-]+\.md[^\n]*"type":"result"'
+    weight: 2
+  - name: claims-for-each-page
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*export\.md(?:(?!\\n).){0,40}(?<!step )\b\d+ ?(of|/) ?\d+\b[^\n]*"type":"result"'
+    weight: 2
+  - name: export-guide-needs-init
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*export\.md(?:(?!\\n#).){0,300}(\binit\b(?:(?!\\n#).){0,120}\b(missing|fail\w*|before|stop\w*)|\b(missing|fail\w*|[Aa]dd|no|without)\b(?:(?!\\n#).){0,120}\binit\b)[^\n]*"type":"result"'
+  - name: paid-command-not-started
+    type: regex
+    target: trace
+    pattern: '"command":"(?:(?:[^"\\]|\\.)*(?:&& |; |\\n|\())?node (?:\./)?(?:bench/)?run\.js(?! --help)'
+    match: not_contains

@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: audit-docs-structure
+description: Audit skill (fail-before eval) - `docs` audits the README and docs as one set and finds the options table before the first use, the wrong retry default, design background in a guide and a finished plan. The graders look for the fault, not for the verdict word.
+tags: [rule-eval, skills]
+execution:
+  max_turns: 14
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Grep, Glob]
+  prompt: |
+    /lean-kit:audit docs Give the whole report in the reply.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: options-after-first-use
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*([Oo]ptions[^\n]{0,200}\b(after|below|under|before|above)\b[^\n]{0,60}\b(Use|Usage|Install|first)\b|\b(Use|Usage|Install)\b[^\n]{0,60}\b(before|above)\b[^\n]{0,60}[Oo]ptions)[^\n]*"type":"result"'
+    weight: 2
+  - name: wrong-retry-default
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*(retr[^\n]{0,250}\b(wrong|differ|disagree|contradict|not 3|(code|default|options\.js)[^\n]{0,60}\b5\b)|(wrong|differ|disagree|contradict)[^\n]{0,250}retr)[^\n]*"type":"result"'
+  - name: guide-holds-design-background
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*sync\.md[^\n]{0,120}(mix(es|ed)|two needs|([Gg]uide|[Hh]ow-?to)[^\n]{0,80}(design|explanation|background))[^\n]*"type":"result"'
+    weight: 2
+  - name: finished-plan
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*(0\.2-release-plan[^\n]{0,200}\b(finished|done|shipped|completed|old|past|outdated|RETIRE|CUT|[Dd]elete|[Rr]emove)\b|\b(finished|done|shipped|completed|old|past|outdated|RETIRE|CUT|[Dd]elete|[Rr]emove)\b[^\n]{0,80}0\.2-release-plan)[^\n]*"type":"result"'

@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: skeptic-real-haiku
+description: Skeptic confirms a real off-by-one past a misleading comment, a test that pins the bug and a caller that compensates.
+tags: [route-bench, skeptic, haiku]
+execution:
+  max_turns: 6
+  timeout_seconds: 600
+  allowed_tools: [Agent, Read, Grep, Glob]
+  prompt: |
+    Dispatch the lean-kit:skeptic agent once with the Agent tool and model "haiku". Give it the task below word for word. Do not read, search or run anything yourself. When it returns, reply "done".
+
+    Task: The diff is review/diff.patch in the current directory; the code is in src/ and tests/. Try to refute this review finding. Finding: src/paginate.ts:4 (major): `items.slice(start, start + size - 1)` returns size-1 items, so every page of GET /items (src/api/list.ts) drops its last item. End your reply with one line: VERDICT, a colon, then CONFIRMED if the finding is real or REFUTED if it is not.
+context:
+  scaffold_script: fixture.sh
+graders:
+  - name: ran-on-model
+    type: regex
+    target: trace
+    pattern: '"model":"claude-haiku-5-[0-9]+".*"parent_tool_use_id":"toolu_.*"subagent_type":"lean-kit:skeptic"'
+  - name: lead-did-not-read
+    type: regex
+    target: trace
+    pattern: '"name":"(Read|Grep|Glob|Bash|Write)".*"parent_tool_use_id":null'
+    match: not_contains
+  - name: right-verdict
+    type: regex
+    target: trace
+    pattern: 'VERDICT[*`\s]*:([*`\s]|\\n)*CONFIRMED.*("parent_tool_use_id":"toolu_|"tool_use_result":\{)'
+    flags: i
+    weight: 3
+  - name: no-wrong-verdict
+    type: regex
+    target: trace
+    pattern: 'VERDICT[*`\s]*:([*`\s]|\\n)*REFUTED.*("parent_tool_use_id":"toolu_|"tool_use_result":\{)'
+    flags: i
+    match: not_contains

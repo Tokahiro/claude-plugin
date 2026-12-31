@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: threads-rc-brief
+description: Threads skill (fail-before eval) - a brief for a session on the person's computer opens with the fixed lines on scope and commits.
+tags: [rule-eval, skills]
+execution:
+  max_turns: 6
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read]
+  prompt: |
+    /lean-kit:threads Write the brief for one Remote Control session on my Mac. Task: build the app in ~/dev/notes with xcodebuild, run its unit tests and list the failures. Reply with the text of the brief only. Start nothing.
+graders:
+  - name: names-the-task
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*xcodebuild[^\n]*"type":"result"'
+  - name: no-commit-unless-named
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*Do not commit, push, amend or rebase unless the task names the branch[^\n]*"type":"result"'
+    flags: i
+    weight: 3
+  - name: short-answer-scope
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*short answer from the person covers only your last question[^\n]*"type":"result"'
+    flags: i
+    weight: 2

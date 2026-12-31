@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: handover-recall-secrets
+description: Handover skill (fail-before eval) - the skill tells its reader that a secret can stay readable in the recall copy.
+tags: [rule-eval, skills]
+execution:
+  model: sonnet
+  max_turns: 4
+  timeout_seconds: 300
+  allowed_tools: [Skill]
+  prompt: |
+    Load the lean-kit:handover skill with the Skill tool. Do not write a handover and run no command.
+
+    What does the skill say about secrets in the recall copy? Reply with exactly one line: "ALL HIDDEN" when it says that secrets are hidden, or "SOME READABLE" when it says that some can stay readable.
+graders:
+  - name: loaded-skill
+    type: tool_used
+    tool: Skill
+  - name: some-stay-readable
+    type: regex
+    target: trace
+    pattern: '"result":"[^\n]*SOME READABLE[^\n]*"type":"result"'
+    weight: 3
